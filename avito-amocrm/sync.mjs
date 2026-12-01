@@ -297,7 +297,7 @@ async function processChat(cfg, uid, chat) {
   return `сделка ${open.id}: добавлено сообщений ${fresh.length}`;
 }
 
-async function main() {
+export async function runSync() {
   const cfg = await setupAmo();
   log(`amoCRM ${AMO_DOMAIN}: воронка ${cfg.pipelineId}, этап ${cfg.statusId}${DRY_RUN ? ', DRY_RUN' : ''}`);
   const uid = await avitoSelfId();
@@ -316,13 +316,18 @@ async function main() {
       log(`${chat.id}: ошибка — ${e.message}`);
     }
   }
-  if (failed) {
-    log(`Чатов с ошибками: ${failed}`);
-    process.exitCode = 1;
-  }
+  if (failed) log(`Чатов с ошибками: ${failed}`);
+  return { chats: chats.length, failed };
 }
 
-main().catch((e) => {
-  log(`Ошибка: ${e.message}`);
-  process.exit(1);
-});
+export { avito, log };
+
+// Запуск из командной строки: node sync.mjs
+if (import.meta.url === `file://${process.argv[1]}`) {
+  runSync()
+    .then((r) => { if (r.failed) process.exitCode = 1; })
+    .catch((e) => {
+      log(`Ошибка: ${e.message}`);
+      process.exit(1);
+    });
+}

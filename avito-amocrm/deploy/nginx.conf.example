@@ -1,0 +1,11 @@
+# Внутри server { listen 443 ssl; server_name avito.example.ru; ... }
+location /avito/webhook/ {
+    proxy_pass http://127.0.0.1:3000;
+    proxy_set_header Host $host;
+    client_max_body_size 1m;
+}
+location = /avito/health {
+    proxy_pass http://127.0.0.1:3000/health;
+    allow 127.0.0.1;
+    deny all;   # открыть для своего мониторинга при необходимости
+}
